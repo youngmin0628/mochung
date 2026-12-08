@@ -98,18 +98,18 @@ test.describe("모바일 390x844", () => {
   });
 
   test("Calendar: 예식일 강조 + D-Day 문구", async ({ page }) => {
-    await page.clock.install({ time: new Date("2027-04-22T12:00:00+09:00") });
+    await page.clock.install({ time: new Date("2027-09-02T12:00:00+09:00") });
     await page.goto("/");
     const day = page.locator("[data-wedding-day]");
-    await expect(day).toHaveText("15");
+    await expect(day).toHaveText("25");
     await expect(day).toHaveClass(/rounded-full/);
     await expect(page.locator("[data-dday-label]")).toHaveText("D-23");
   });
 
   for (const [time, label] of [
-    ["2027-05-15T09:00:00+09:00", "D-Day"],
-    ["2027-05-15T23:59:00+09:00", "D-Day"],
-    ["2027-05-18T10:00:00+09:00", "D+3"],
+    ["2027-09-25T09:00:00+09:00", "D-Day"],
+    ["2027-09-25T23:59:00+09:00", "D-Day"],
+    ["2027-09-28T10:00:00+09:00", "D+3"],
   ] as const) {
     test(`Calendar: ${time} → ${label}`, async ({ page }) => {
       await page.clock.install({ time: new Date(time) });
@@ -127,8 +127,8 @@ test.describe("모바일 390x844", () => {
     expect(download.suggestedFilename()).toBe(copy.calendar.icsFileName);
     const ics = await fs.readFile((await download.path())!, "utf8");
     expect(ics).toContain("BEGIN:VEVENT");
-    expect(ics).toContain("DTSTART;TZID=Asia/Seoul:20270515T123000");
-    expect(ics).toContain("DTEND;TZID=Asia/Seoul:20270515T143000");
+    expect(ics).toContain("DTSTART;TZID=Asia/Seoul:20270925T132000");
+    expect(ics).toContain("DTEND;TZID=Asia/Seoul:20270925T152000");
     expect(ics).toMatch(/LOCATION:.*/);
     expect(ics).toContain("\r\n");
   });

@@ -55,42 +55,35 @@ export type Wedding = {
 export const wedding = {
   groom: {
     nameKo: "송영민",
-    nameEn: "Youngmin Song", // TODO: 영문 표기 확인
+    nameEn: "Youngmin Song",
     father: "송정호", // TODO: 샘플 — 실제 성함으로 교체
     mother: "이영희", // TODO: 샘플
     relation: "장남",
   },
   bride: {
     nameKo: "김수빈",
-    nameEn: "Subin Kim", // TODO: 영문 표기 확인
+    nameEn: "Subin Kim",
     father: "김성민", // TODO: 샘플 — 실제 성함으로 교체 (고인이면 fatherDeceased: true)
     mother: "박미경", // TODO: 샘플
     relation: "차녀", // TODO: 샘플
   },
-  date: "2027-05-15T12:30:00+09:00", // TODO: 샘플 일시
-  // TODO: 예식장은 샘플
+  date: "2027-09-25T13:20:00+09:00",
   venue: {
-    name: "더채플앳청담",
-    hall: "3층 커티지홀",
-    address: "서울특별시 강남구 선릉로 757",
-    lat: 37.5226,
-    lng: 127.0418,
-    tel: "02-000-0000",
+    name: "수성호텔",
+    hall: "블레스홀",
+    address: "대구광역시 수성구 용학로 106-7", // TODO: 실제 주소 확인
+    lat: 35.8285, // TODO: 좌표 확인 (구글 지도에서 우클릭 → 좌표 복사)
+    lng: 128.6218,
   },
   greeting: [
     "서로 다른 길을 걸어온 두 사람이\n이제 같은 길을 함께 걸어가려 합니다.",
     "저희의 새로운 시작을\n가까이에서 축복해 주시면\n더없는 기쁨으로 간직하겠습니다.",
   ],
+  // TODO: 교통 안내는 샘플 — 예식장 안내문 기준으로 교체
   transport: {
-    subway: [
-      "7호선 청담역 13번 출구 도보 7분",
-      "수인분당선 압구정로데오역 3번 출구 도보 10분",
-    ],
-    bus: ["간선 301, 342, 472 — 청담사거리 하차", "지선 3011, 4412 — 청담동 하차"],
-    parking: [
-      "건물 지하 주차장 2시간 무료",
-      "주차 공간이 협소하니 대중교통 이용을 권해 드립니다.",
-    ],
+    subway: ["대구 도시철도 3호선 수성못역 하차 후 택시 또는 도보"],
+    bus: ["수성못 인근 정류장 하차 (노선은 추후 안내)"],
+    parking: ["호텔 주차장 이용 가능 (무료 시간은 추후 안내)"],
   },
   // TODO: 계좌는 모두 샘플 — 실제 정보로 교체
   accounts: {
@@ -117,7 +110,7 @@ export const wedding = {
   cover: { src: "/images/cover.jpg", alt: "신랑 송영민과 신부 김수빈" },
   og: {
     title: "송영민 ♥ 김수빈 결혼합니다",
-    description: "2027년 5월 15일 토요일 낮 12시 30분, 더채플앳청담",
+    description: "2027년 9월 25일 토요일 오후 1시 20분, 수성호텔 블레스홀",
     image: "/images/og.jpg",
     url: "https://example.vercel.app",
   },

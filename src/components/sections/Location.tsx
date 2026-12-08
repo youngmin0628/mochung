@@ -1,4 +1,4 @@
-import { copy, wedding } from "@/data/wedding";
+import { copy, wedding, type Wedding } from "@/data/wedding";
 import { Accordion } from "@/components/ui/Accordion";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { FadeIn } from "@/components/ui/FadeIn";
@@ -6,7 +6,8 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { getMapLinks } from "@/lib/mapLinks";
 
 export function Location() {
-  const { venue, transport } = wedding;
+  const { transport } = wedding;
+  const venue: Wedding["venue"] = wedding.venue; // tel은 선택 항목
   const links = getMapLinks(venue);
   const t = copy.location;
 
