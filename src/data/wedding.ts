@@ -54,21 +54,21 @@ export type Wedding = {
 
 export const wedding = {
   groom: {
-    nameKo: "김민준",
-    nameEn: "Minjun Kim",
-    father: "김정호",
-    mother: "이영희",
+    nameKo: "송영민",
+    nameEn: "Youngmin Song", // TODO: 영문 표기 확인
+    father: "송정호", // TODO: 샘플 — 실제 성함으로 교체
+    mother: "이영희", // TODO: 샘플
     relation: "장남",
   },
   bride: {
-    nameKo: "이서연",
-    nameEn: "Seoyeon Lee",
-    father: "이성민",
-    mother: "박미경",
-    fatherDeceased: true,
-    relation: "차녀",
+    nameKo: "김수빈",
+    nameEn: "Subin Kim", // TODO: 영문 표기 확인
+    father: "김성민", // TODO: 샘플 — 실제 성함으로 교체 (고인이면 fatherDeceased: true)
+    mother: "박미경", // TODO: 샘플
+    relation: "차녀", // TODO: 샘플
   },
-  date: "2027-05-15T12:30:00+09:00",
+  date: "2027-05-15T12:30:00+09:00", // TODO: 샘플 일시
+  // TODO: 예식장은 샘플
   venue: {
     name: "더채플앳청담",
     hall: "3층 커티지홀",
@@ -92,14 +92,15 @@ export const wedding = {
       "주차 공간이 협소하니 대중교통 이용을 권해 드립니다.",
     ],
   },
+  // TODO: 계좌는 모두 샘플 — 실제 정보로 교체
   accounts: {
     groom: [
-      { label: "신랑", bank: "신한은행", number: "110-123-456789", holder: "김민준" },
-      { label: "신랑 아버지", bank: "국민은행", number: "123456-01-234567", holder: "김정호" },
+      { label: "신랑", bank: "신한은행", number: "110-123-456789", holder: "송영민" },
+      { label: "신랑 아버지", bank: "국민은행", number: "123456-01-234567", holder: "송정호" },
       { label: "신랑 어머니", bank: "우리은행", number: "1002-345-678901", holder: "이영희" },
     ],
     bride: [
-      { label: "신부", bank: "카카오뱅크", number: "3333-01-2345678", holder: "이서연" },
+      { label: "신부", bank: "카카오뱅크", number: "3333-01-2345678", holder: "김수빈" },
       { label: "신부 어머니", bank: "하나은행", number: "123-456789-01234", holder: "박미경" },
     ],
   },
@@ -113,9 +114,9 @@ export const wedding = {
     { src: "/images/gallery/07.jpg", width: 800, height: 800, alt: "웨딩 사진 7" },
     { src: "/images/gallery/08.jpg", width: 800, height: 800, alt: "웨딩 사진 8" },
   ],
-  cover: { src: "/images/cover.jpg", alt: "신랑 김민준과 신부 이서연" },
+  cover: { src: "/images/cover.jpg", alt: "신랑 송영민과 신부 김수빈" },
   og: {
-    title: "김민준 ♥ 이서연 결혼합니다",
+    title: "송영민 ♥ 김수빈 결혼합니다",
     description: "2027년 5월 15일 토요일 낮 12시 30분, 더채플앳청담",
     image: "/images/og.jpg",
     url: "https://example.vercel.app",

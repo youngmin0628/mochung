@@ -134,7 +134,7 @@ npm test            # Playwright (먼저 npm run build 필요)
 | `:54329` | 가짜 Supabase 서버 (외부 패키지 없이 Node 내장 모듈로 동작) |
 
 - 실제 Supabase 프로젝트에는 아무것도 쓰지 않습니다.
-- `.env.local`에 Supabase 값이 있으면 `:3100`도 "설정됨"으로 뜹니다. 이때 "준비 중" 테스트 1개는 자동으로 건너뜁니다.
+- `.env.local`에 실제 키가 있어도 테스트는 실제 DB에 접속하지 않습니다(`:3100`은 `SUPABASE_DISABLED=1`, `:3101`은 가짜 서버 주소로 덮어씀).
 - 섹션별 스크린샷은 `tests/screenshots/`에 저장됩니다.
 
 ---

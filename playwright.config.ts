@@ -46,8 +46,8 @@ export default defineConfig({
       url: `http://localhost:${PORT}`,
       reuseExistingServer: reuse,
       timeout: 60_000,
-      // 주의: .env.local에 Supabase 값이 있으면 이 서버도 "설정됨"이 된다.
-      // 그 경우 "준비 중" 테스트는 자동으로 건너뛴다(mobile.spec.ts 참고).
+      // .env.local에 실제 Supabase 키가 있어도 이 서버는 항상 "미설정"으로 띄운다
+      env: { SUPABASE_DISABLED: "1" },
     },
     {
       command: `npm run start -- -p ${PORT_DB}`,

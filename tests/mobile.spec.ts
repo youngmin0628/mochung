@@ -90,7 +90,11 @@ test.describe("모바일 390x844", () => {
       const b = await cells.nth(col + 3).boundingBox();
       expect(Math.abs(a!.x - b!.x)).toBeLessThanOrEqual(0.5);
     }
-    await expect(grid).toContainText(copy.greeting.deceased);
+    const hasDeceased = [wedding.groom, wedding.bride].some(
+      (p) => ("fatherDeceased" in p && p.fatherDeceased) || ("motherDeceased" in p && p.motherDeceased),
+    );
+    if (hasDeceased) await expect(grid).toContainText(copy.greeting.deceased);
+    else await expect(grid).not.toContainText(copy.greeting.deceased);
   });
 
   test("Calendar: 예식일 강조 + D-Day 문구", async ({ page }) => {

@@ -32,3 +32,11 @@ create index if not exists guestbook_created_at_idx on guestbook (created_at des
 
 alter table rsvp enable row level security;
 alter table guestbook enable row level security;
+
+-- 서버(API 라우트)가 쓰는 service_role에만 필요한 권한을 준다.
+-- 최근 Supabase 프로젝트는 SQL로 만든 테이블에 Data API 권한을 자동으로 주지 않으므로
+-- 이 구문이 없으면 "permission denied for table ..." 오류가 난다.
+-- anon/authenticated에는 아무 권한도 주지 않는다.
+grant usage on schema public to service_role;
+grant select, insert on table rsvp to service_role;
+grant select, insert, delete on table guestbook to service_role;

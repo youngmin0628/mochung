@@ -5,9 +5,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * 환경변수가 없으면 null → RSVP·방명록은 "준비 중"으로 동작한다.
  */
 export function getSupabase(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
+  if (!isSupabaseConfigured()) return null;
+  const url = process.env.SUPABASE_URL!;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -15,5 +15,7 @@ export function getSupabase(): SupabaseClient | null {
 }
 
 export function isSupabaseConfigured(): boolean {
+  // SUPABASE_DISABLED=1 이면 키가 있어도 "준비 중"으로 동작 (테스트 서버가 .env.local의 실제 DB에 붙지 않도록)
+  if (process.env.SUPABASE_DISABLED === "1") return false;
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
