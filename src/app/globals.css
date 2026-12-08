@@ -134,6 +134,14 @@
     border-color: var(--color-accent);
   }
 
+  /* 가로로 넘기는 목록(갤러리 슬라이드)의 스크롤바 숨김 */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .field-label {
     display: block;
     margin-bottom: 0.5rem;

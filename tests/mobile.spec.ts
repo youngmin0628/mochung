@@ -137,7 +137,12 @@ test.describe("모바일 390x844", () => {
   test("Gallery: 2열 그리드 + 세로형 2행 차지 + lazy load", async ({ page }) => {
     await page.goto("/");
     const items = page.locator("[data-gallery-item]");
-    await expect(items).toHaveCount(wedding.gallery.length);
+    // initialCount장보다 많으면 처음에는 그만큼만, 나머지는 "더 보기"
+    const shown = Math.min(wedding.gallery.length, wedding.galleryOptions.initialCount);
+    await expect(items).toHaveCount(shown);
+    await expect(page.locator("[data-gallery-more]")).toHaveCount(
+      wedding.gallery.length > shown ? 1 : 0,
+    );
     await expect(page.locator("#gallery img").first()).toHaveAttribute("loading", "lazy");
 
     const portraitIdx = wedding.gallery.findIndex((g) => g.height > g.width);
@@ -341,12 +346,12 @@ test.describe("디자인 버전 미리보기 (/preview/…)", () => {
       await page.waitForLoadState("networkidle");
 
       await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", theme);
-      await expect(page.locator(`[data-preview-switcher] a[aria-current="page"]`)).toHaveAttribute(
-        "href",
-        `/preview/${theme}`,
+      await expect(page.locator(`[data-theme-link][aria-current="page"]`)).toHaveAttribute(
+        "data-theme-link",
+        theme,
       );
 
-      // 표지 정보 4개가 첫 화면 안, 그리고 아래 버전 전환 막대(48px)에 가리지 않는 위치
+      // 표지 정보 4개가 첫 화면 안, 그리고 아래 전환 막대에 가리지 않는 위치
       const bar = (await page.locator("[data-preview-switcher]").boundingBox())!;
       const infos = page.locator("[data-cover-info]");
       await expect(infos).toHaveCount(4);
@@ -368,5 +373,52 @@ test.describe("디자인 버전 미리보기 (/preview/…)", () => {
   test("없는 버전은 404", async ({ page }) => {
     const res = await page.goto("/preview/unknown");
     expect(res!.status()).toBe(404);
+  });
+});
+
+test.describe("갤러리 슬라이드형 (/preview/minimal?gallery=slide)", () => {
+  test.skip(({ isMobile }) => !isMobile, "mobile 프로젝트 전용");
+
+  const total = wedding.gallery.length;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  test("버튼·스와이프·썸네일로 이동 + 탭하면 라이트박스", async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/preview/minimal?gallery=slide");
+    const gallery = page.locator("#gallery");
+    await expect(gallery).toHaveAttribute("data-gallery-layout", "slide");
+    await gallery.scrollIntoViewIfNeeded();
+
+    const counter = page.locator("[data-slide-counter] [aria-hidden]");
+    await expect(counter).toHaveText(`${pad(1)} / ${pad(total)}`);
+    await expect(page.locator('[data-slide-nav="prev"]')).toBeDisabled();
+
+    // 다음 버튼
+    await page.locator('[data-slide-nav="next"]').click();
+    await expect(counter).toHaveText(`${pad(2)} / ${pad(total)}`);
+
+    // 스와이프(가로 스크롤)
+    const track = page.locator("[data-gallery-slider] ul").first();
+    await track.evaluate((el) => el.scrollTo({ left: el.clientWidth * 3 }));
+    await expect(counter).toHaveText(`${pad(4)} / ${pad(total)}`);
+
+    // 썸네일
+    await page.locator("[data-gallery-thumb]").last().click();
+    await expect(counter).toHaveText(`${pad(total)} / ${pad(total)}`);
+    await expect(page.locator('[data-slide-nav="next"]')).toBeDisabled();
+    await expect(page.locator("[data-gallery-thumb]").last()).toHaveAttribute("aria-current", "true");
+
+    await gallery.screenshot({ path: `${SHOTS}/gallery-slide.png` });
+
+    // 큰 사진을 누르면 그 사진으로 라이트박스가 열린다
+    await page.locator("[data-gallery-item]").nth(total - 1).click();
+    await expect(page.locator(".yarl__counter")).toHaveText(`${total} / ${total}`);
+    await page.getByRole("button", { name: copy.gallery.lightbox.Close }).click();
+    await expect(page.locator(".yarl__root")).toHaveCount(0);
+
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(390);
+    expect(problems).toEqual([]);
   });
 });

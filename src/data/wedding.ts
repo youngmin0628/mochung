@@ -50,6 +50,12 @@ export type Wedding = {
   transport: { subway: string[]; bus: string[]; parking: string[] };
   accounts: { groom: BankAccount[]; bride: BankAccount[] };
   gallery: GalleryImage[];
+  /**
+   * 갤러리 보기 방식
+   * - grid: 2열 격자. 사진이 initialCount장보다 많으면 "사진 더 보기" 버튼으로 나머지를 연다
+   * - slide: 한 장씩 좌우로 넘기는 슬라이드 + 아래 썸네일 목록 (사진이 많을 때 추천)
+   */
+  galleryOptions: { layout: "grid" | "slide"; initialCount: number };
   cover: { src: string; alt: string };
   og: { title: string; description: string; image: string; url: string };
   /** 디자인 버전: minimal | editorial | classic | soft (/preview/<버전>에서 미리 볼 수 있음) */
@@ -80,8 +86,8 @@ export const wedding = {
     lng: 128.6218,
   },
   greeting: [
-    "서로 다른 길을 걸어온 두 사람이\n이제 같은 길을 함께 걸어가려 합니다.",
-    "저희의 새로운 시작을\n가까이에서 축복해 주시면\n더없는 기쁨으로 간직하겠습니다.",
+    "서로의 하루를 가장 먼저 궁금해하던 두 사람이\n이제 같은 하루를 함께 시작하려 합니다.",
+    "가을이 깊어 가는 9월의 끝자락,\n저희의 첫걸음을 곁에서 축복해 주시면\n그 마음 오래 간직하며 살겠습니다.",
   ],
   // TODO: 교통 안내는 샘플 — 예식장 안내문 기준으로 교체
   transport: {
@@ -112,6 +118,7 @@ export const wedding = {
     { src: "/images/gallery/07.jpg", width: 800, height: 800, alt: "꽃과 잔으로 꾸민 피로연 테이블" },
     { src: "/images/gallery/08.jpg", width: 800, height: 800, alt: "장미 꽃다발 위의 반지 한 쌍" },
   ],
+  galleryOptions: { layout: "grid", initialCount: 10 },
   cover: { src: "/images/cover.jpg", alt: "신랑 송영민과 신부 김수빈" },
   og: {
     title: "송영민 ♥ 김수빈 결혼합니다",
@@ -145,6 +152,7 @@ export const copy = {
       classic: "클래식",
       soft: "소프트",
     },
+    gallery: { label: "갤러리 보기 방식", grid: "격자형 갤러리", slide: "슬라이드형 갤러리" },
   },
   greeting: {
     en: "Invitation",
@@ -162,7 +170,7 @@ export const copy = {
       `${groom} ♥ ${bride}의 결혼식이 ${days}일 남았습니다.`,
     today: (groom: string, bride: string) => `오늘은 ${groom} ♥ ${bride}의 결혼식 날입니다.`,
     after: (groom: string, bride: string, days: number) =>
-      `${groom} ♥ ${bride}가 부부가 된 지 ${days}일째입니다.`,
+      `${groom} ♥ ${bride}, 부부가 된 지 ${days}일째입니다.`,
     saveIcs: "캘린더에 저장",
     icsFileName: "wedding.ics",
     icsTitle: (groom: string, bride: string) => `${groom} ♥ ${bride} 결혼식`,
@@ -171,6 +179,13 @@ export const copy = {
     en: "Gallery",
     ko: "우리의 순간",
     open: (alt: string) => `${alt} 크게 보기`,
+    more: (rest: number) => `사진 ${rest}장 더 보기`,
+    less: "사진 접기",
+    prev: "이전 사진",
+    next: "다음 사진",
+    /** 슬라이드 위치 (스크린리더) */
+    position: (index: number, total: number) => `${total}장 중 ${index}번째 사진`,
+    thumbnails: "사진 목록",
     /** 라이트박스 접근성 라벨 (yet-another-react-lightbox labels) */
     lightbox: {
       Previous: "이전 사진",
@@ -197,8 +212,9 @@ export const copy = {
     en: "Account",
     ko: "마음 전하실 곳",
     intro: [
-      "참석이 어려우신 분들을 위해 계좌번호를 안내드립니다.",
-      "너그러운 마음으로 양해 부탁드립니다.",
+      "멀리서도 축하의 마음을 전하고 싶은 분들을 위해",
+      "계좌번호를 함께 적어 둡니다.",
+      "보내 주시는 마음 감사히 간직하겠습니다.",
     ],
     groom: "신랑측 계좌번호",
     bride: "신부측 계좌번호",
@@ -211,14 +227,14 @@ export const copy = {
     en: "RSVP",
     ko: "참석 의사 전달",
     intro: [
-      "축하의 마음으로 와 주시는 분들을 위해",
-      "더욱 정성껏 준비하고자 합니다.",
-      "참석 여부를 미리 알려 주시면 감사하겠습니다.",
+      "귀한 걸음 해 주시는 분들께 불편함이 없도록",
+      "정성껏 준비하려 합니다.",
+      "참석 여부를 미리 알려 주시면 큰 도움이 됩니다.",
     ],
     side: { label: "구분", groom: "신랑측", bride: "신부측" },
     name: { label: "성함", placeholder: "성함을 입력해 주세요" },
     attending: { label: "참석 여부", yes: "참석", no: "불참" },
-    meal: { label: "식사 여부", yes: "예정", no: "안 함", undecided: "미정" },
+    meal: { label: "식사 여부", yes: "식사 예정", no: "식사 안 함", undecided: "미정" },
     companions: {
       label: "동행 인원",
       option: (n: number) => (n === 0 ? "없음" : `${n}명`),
@@ -232,11 +248,11 @@ export const copy = {
     en: "Guestbook",
     ko: "방명록",
     name: { label: "이름", placeholder: "이름" },
-    message: { label: "메시지", placeholder: "두 사람에게 축하의 마음을 남겨 주세요" },
+    message: { label: "메시지", placeholder: "두 사람에게 따뜻한 한마디를 남겨 주세요" },
     password: { label: "비밀번호 (삭제할 때 필요, 4자 이상)", placeholder: "비밀번호 4자 이상" },
     submit: "남기기",
     submitting: "등록 중…",
-    empty: "첫 번째 축하 메시지를 남겨 주세요.",
+    empty: "아직 남겨진 글이 없어요. 첫 축하를 남겨 주세요.",
     loadFailed: "방명록을 불러오지 못했습니다.",
     more: "더 보기",
     delete: "삭제",
@@ -254,7 +270,7 @@ export const copy = {
     account: "계좌번호가 복사되었습니다",
     link: "링크가 복사되었습니다",
     copyFailed: "복사하지 못했습니다. 길게 눌러 직접 복사해 주세요.",
-    rsvpSent: "참석 의사가 전달되었습니다",
+    rsvpSent: "참석 의사가 전달되었습니다. 감사합니다",
     rsvpFailed: "전송하지 못했습니다. 잠시 후 다시 시도해 주세요",
     guestbookPosted: "방명록이 등록되었습니다",
     guestbookFailed: "등록하지 못했습니다. 잠시 후 다시 시도해 주세요",
