@@ -10,11 +10,57 @@
   --color-line: #e5e0d8;
 }
 
-@theme inline {
+/* inline이 아니어야 [data-theme] 블록에서 덮어쓸 수 있다 */
+@theme {
   --font-sans:
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  /* 영문 제목 */
   --font-serif: var(--font-cormorant), "Times New Roman", serif;
+  /* 한글 제목 (기본은 본문과 같은 고딕) */
+  --font-heading: var(--font-sans);
+  /* 표지·섹션 영문 장식 글씨 */
+  --font-display: var(--font-serif);
+}
+
+/*
+ * 디자인 버전별 토큰. minimal은 위의 기본값을 그대로 쓴다.
+ * 새 버전을 추가하면 src/lib/themes.ts의 THEMES·THEME_COLOR에도 넣는다.
+ */
+
+/* 화보: 흰 바탕·고대비 흑백, 패션 매거진풍 디도네 세리프 */
+[data-theme="editorial"] {
+  --color-bg: #ffffff;
+  --color-bg-sub: #efefed;
+  --color-ink: #111111;
+  --color-ink-sub: #5c5c5c;
+  --color-accent: #8a3b2b;
+  --color-line: #e2e2e0;
+  --font-serif: var(--font-bodoni), "Times New Roman", serif;
+  --font-display: var(--font-serif);
+}
+
+/* 클래식: 한지 톤 배경, 명조 제목, 깊은 솔잎색 포인트 */
+[data-theme="classic"] {
+  --color-bg: #f6f2ea;
+  --color-bg-sub: #ebe4d6;
+  --color-ink: #2a2620;
+  --color-ink-sub: #675f54;
+  --color-accent: #3f5a4c;
+  --color-line: #ddd3c2;
+  --font-heading: var(--font-gowun), "Nanum Myeongjo", serif;
+  --font-display: var(--font-serif);
+}
+
+/* 소프트: 연한 살구빛 배경, 로즈 브라운 포인트, 필기체 장식 */
+[data-theme="soft"] {
+  --color-bg: #fbf6f3;
+  --color-bg-sub: #f2e6e0;
+  --color-ink: #3a2e2b;
+  --color-ink-sub: #74625d;
+  --color-accent: #9e5a52;
+  --color-line: #ecdcd5;
+  --font-display: var(--font-pinyon), var(--font-serif);
 }
 
 @layer base {

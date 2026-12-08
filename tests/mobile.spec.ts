@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 import { copy, wedding } from "../src/data/wedding";
+import { THEMES } from "../src/lib/themes";
 
 const SHOTS = "tests/screenshots";
 
@@ -319,12 +320,53 @@ test.describe("데스크톱 1440", () => {
     expect(box!.width).toBe(430);
     expect(Math.abs(box!.x - (1440 - 430) / 2)).toBeLessThanOrEqual(1);
 
-    const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bodyBg).toBe("rgb(242, 239, 233)");
+    const outerBg = await page.locator("[data-theme]").evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(outerBg).toBe("rgb(242, 239, 233)");
 
     const frameBg = await frame.evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(frameBg).toBe("rgb(250, 249, 246)");
 
     await page.screenshot({ path: `${SHOTS}/desktop-1440.png` });
+  });
+});
+
+test.describe("디자인 버전 미리보기 (/preview/…)", () => {
+  test.skip(({ isMobile }) => !isMobile, "mobile 프로젝트 전용");
+
+  for (const theme of THEMES) {
+    test(`${theme}: 표지 핵심 정보·가로 스크롤·콘솔 에러`, async ({ page }) => {
+      const problems = collectConsoleProblems(page);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`/preview/${theme}`);
+      await page.waitForLoadState("networkidle");
+
+      await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator(`[data-preview-switcher] a[aria-current="page"]`)).toHaveAttribute(
+        "href",
+        `/preview/${theme}`,
+      );
+
+      // 표지 정보 4개가 첫 화면 안, 그리고 아래 버전 전환 막대(48px)에 가리지 않는 위치
+      const bar = (await page.locator("[data-preview-switcher]").boundingBox())!;
+      const infos = page.locator("[data-cover-info]");
+      await expect(infos).toHaveCount(4);
+      for (let i = 0; i < 4; i++) {
+        const box = (await infos.nth(i).boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+      }
+      await expect(page.locator("#cover img")).not.toHaveAttribute("loading", "lazy");
+
+      await page.screenshot({ path: `${SHOTS}/theme-${theme}-first-screen.png` });
+      await page.screenshot({ path: `${SHOTS}/theme-${theme}-full.png`, fullPage: true });
+
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(390);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test("없는 버전은 404", async ({ page }) => {
+    const res = await page.goto("/preview/unknown");
+    expect(res!.status()).toBe(404);
   });
 });

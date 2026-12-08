@@ -4,6 +4,8 @@
  * (현재 값은 모두 샘플)
  */
 
+import type { ThemeId } from "@/lib/themes";
+
 export type Person = {
   nameKo: string;
   nameEn: string;
@@ -50,6 +52,8 @@ export type Wedding = {
   gallery: GalleryImage[];
   cover: { src: string; alt: string };
   og: { title: string; description: string; image: string; url: string };
+  /** 디자인 버전: minimal | editorial | classic | soft (/preview/<버전>에서 미리 볼 수 있음) */
+  theme: ThemeId;
 };
 
 export const wedding = {
@@ -114,6 +118,7 @@ export const wedding = {
     image: "/images/og.jpg",
     url: "https://example.vercel.app",
   },
+  theme: "minimal",
 } satisfies Wedding;
 
 /**
@@ -123,6 +128,22 @@ export const wedding = {
 export const copy = {
   cover: {
     title: "We're getting married",
+    /** editorial 표지 상단 문구 */
+    kicker: "The Wedding of",
+    /** classic 표지 제목 */
+    titleKo: "저희 결혼합니다",
+    /** classic 표지에서 두 이름 사이 */
+    and: "그리고",
+  },
+  /** /preview 페이지의 버전 전환 막대 */
+  preview: {
+    label: "디자인 버전",
+    themes: {
+      minimal: "미니멀",
+      editorial: "화보",
+      classic: "클래식",
+      soft: "소프트",
+    },
   },
   greeting: {
     en: "Invitation",

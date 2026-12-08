@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond } from "next/font/google";
+import { Bodoni_Moda, Cormorant_Garamond, Gowun_Batang, Pinyon_Script } from "next/font/google";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { wedding } from "@/data/wedding";
-import { ToastProvider } from "@/components/ui/Toast";
+import { THEME_COLOR } from "@/lib/themes";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -12,6 +12,32 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   display: "swap",
 });
+
+// 아래 글꼴은 해당 디자인 버전에서만 쓰인다. preload: false → 그 글꼴로 그려지는 글자가
+// 있을 때만 브라우저가 받으므로, 다른 버전의 성능에는 영향이 없다.
+const bodoni = Bodoni_Moda({
+  variable: "--font-bodoni",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+});
+const gowun = Gowun_Batang({
+  variable: "--font-gowun",
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+const pinyon = Pinyon_Script({
+  variable: "--font-pinyon",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+
+const fontVariables = [cormorant, bodoni, gowun, pinyon].map((f) => f.variable).join(" ");
 
 /** OG 이미지·URL은 절대 경로여야 하므로 사이트 URL을 기준으로 삼는다. */
 function siteUrl(): string {
@@ -52,20 +78,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FAF9F6",
+  themeColor: THEME_COLOR[wedding.theme],
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko" className={cormorant.variable}>
-      {/* 768px 이상: 바깥 배경 bg-sub + 최대 430px 모바일 프레임 중앙 정렬 */}
-      <body className="bg-bg md:bg-bg-sub">
-        <div data-frame className="mx-auto min-h-dvh w-full bg-bg md:max-w-[430px]">
-          <ToastProvider>{children}</ToastProvider>
-        </div>
-      </body>
+    <html lang="ko" className={fontVariables}>
+      {/* 프레임·배경은 디자인 버전마다 달라서 components/Invitation.tsx가 그린다 */}
+      <body>{children}</body>
     </html>
   );
 }
