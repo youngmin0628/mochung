@@ -10,6 +10,7 @@ type Props = { src: string; autoStart: boolean };
 /**
  * 배경음악 + 오른쪽 위 켜기/끄기 버튼.
  * - 모바일 브라우저는 소리 있는 자동재생을 막는다. autoStart면 페이지를 처음 터치(또는 키 입력)할 때 재생한다.
+ *   (스크롤만 해서는 재생되지 않는다 — 브라우저가 스크롤을 재생 허용 동작으로 인정하지 않음)
  * - 손님이 직접 끄면 같은 탭에서는 다시 자동으로 켜지 않는다(sessionStorage).
  */
 export function BgmPlayer({ src, autoStart }: Props) {
@@ -27,20 +28,28 @@ export function BgmPlayer({ src, autoStart }: Props) {
     audio.addEventListener("pause", onPause);
 
     const stoppedByGuest = () => sessionStorage.getItem(STOPPED_KEY) === "1";
-    const tryPlay = () => audio.play().catch(() => {});
 
-    // 첫 터치에 재생 시작 (음악 버튼 자체를 누른 경우는 버튼이 처리)
+    // 첫 터치에 재생 시작 (음악 버튼 자체를 누른 경우는 버튼이 처리).
+    // 터치는 손을 뗄 때(pointerup/touchend)만 브라우저가 재생을 허용하므로 그 이벤트도 듣는다.
+    // 재생이 막히면(예: 스크롤하느라 뗀 경우) 리스너를 남겨 두고 다음 터치에 다시 시도한다.
+    let trying = false;
     const onFirstInput = (e: Event) => {
       if ((e.target as Element | null)?.closest?.("[data-bgm-toggle]")) return;
-      remove();
-      if (!stoppedByGuest()) tryPlay();
+      if (stoppedByGuest()) return remove();
+      if (trying || !audio.paused) return;
+      trying = true;
+      audio
+        .play()
+        .then(remove, () => {})
+        .finally(() => {
+          trying = false;
+        });
     };
-    const events = ["pointerdown", "keydown"] as const;
+    const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
     const remove = () => events.forEach((t) => window.removeEventListener(t, onFirstInput, true));
 
+    // 페이지를 열자마자 재생하지 않는다: 휴대폰은 어차피 막고, 데스크톱에서 갑자기 소리가 나는 것도 피한다
     if (autoStart && !stoppedByGuest()) {
-      // 데스크톱 등 자동재생이 허용되는 환경이면 바로 재생, 아니면 첫 입력을 기다린다
-      audio.play().then(remove, () => {});
       events.forEach((t) => window.addEventListener(t, onFirstInput, true));
     }
 

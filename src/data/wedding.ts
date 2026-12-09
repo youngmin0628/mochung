@@ -135,7 +135,8 @@ export const wedding = {
   },
   theme: "minimal",
   effect: "petals",
-  bgm: { src: null, title: "", autoStart: true },
+  // 드뷔시 「달빛(Clair de lune)」, 연주 Laurens Goedhart — 퍼블릭 도메인 (Wikimedia Commons)
+  bgm: { src: "/audio/bgm.mp3", title: "Clair de lune", autoStart: true },
 } satisfies Wedding;
 
 /**

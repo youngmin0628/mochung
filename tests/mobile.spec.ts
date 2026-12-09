@@ -456,3 +456,59 @@ test.describe("흩날리는 효과", () => {
     await expect(page.locator("[data-falling-effect]")).toHaveCount(0);
   });
 });
+
+test.describe("배경음악", () => {
+  test.skip(({ isMobile }) => !isMobile || !wedding.bgm.src, "mobile 프로젝트 + 음악 설정 시");
+
+  const isPlaying = (page: Page) => page.evaluate(() => !document.querySelector("audio")!.paused);
+
+  test("첫 터치에 재생 → 버튼으로 끄면 다시 자동 재생 안 함 → 다시 켜기", async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    await page.goto("/");
+    const button = page.locator("[data-bgm-toggle]");
+    await expect(button).toBeVisible();
+    await expect(page.locator("audio")).toHaveAttribute("src", wedding.bgm.src!);
+    await expect(page.locator("audio")).toHaveAttribute("preload", "none");
+
+    // 화면 아무 곳이나 처음 터치하면 재생
+    await page.locator("#greeting").click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveAttribute("aria-label", copy.bgm.pause);
+    expect(await isPlaying(page)).toBe(true);
+
+    // 끄기
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(await isPlaying(page)).toBe(false);
+
+    // 끈 뒤에는 새로고침 후 터치해도 자동으로 켜지지 않는다(같은 탭)
+    await page.reload();
+    await page.locator("#greeting").click();
+    await page.waitForTimeout(300);
+    expect(await isPlaying(page)).toBe(false);
+
+    // 버튼으로 다시 켜기
+    await page.locator("[data-bgm-toggle]").click();
+    await expect(page.locator("[data-bgm-toggle]")).toHaveAttribute("aria-pressed", "true");
+    expect(problems).toEqual([]);
+  });
+
+  test("음악 버튼이 표지 정보를 가리지 않음", async ({ page }) => {
+    await page.goto("/");
+    const btn = (await page.locator("[data-bgm-toggle]").boundingBox())!;
+    // 블록 전체가 아니라 실제 글자가 차지하는 영역과 비교
+    const boxes = await page.locator("[data-cover-info], #cover h1").evaluateAll((els) =>
+      els.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const b of boxes) {
+      const overlap = btn.x < b.x + b.width && b.x < btn.x + btn.width && btn.y < b.y + b.height && b.y < btn.y + btn.height;
+      expect(overlap).toBe(false);
+    }
+  });
+});
