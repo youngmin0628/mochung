@@ -58,6 +58,13 @@ export type Wedding = {
   galleryOptions: { layout: "grid" | "slide"; initialCount: number };
   cover: { src: string; alt: string };
   og: { title: string; description: string; image: string; url: string };
+  /** 화면에 흩날리는 효과: none(없음) | petals(벚꽃잎) | hearts(하트). 모션 줄이기 설정이면 자동으로 꺼진다 */
+  effect: "none" | "petals" | "hearts";
+  /**
+   * 배경음악. src가 null이면 음악 버튼을 숨긴다.
+   * 모바일 브라우저는 소리 있는 자동재생을 막으므로, autoStart면 화면을 처음 터치할 때 재생을 시작한다.
+   */
+  bgm: { src: string | null; title: string; autoStart: boolean };
   /** 디자인 버전: minimal | editorial | classic | soft (/preview/<버전>에서 미리 볼 수 있음) */
   theme: ThemeId;
 };
@@ -127,6 +134,8 @@ export const wedding = {
     url: "https://example.vercel.app",
   },
   theme: "minimal",
+  effect: "petals",
+  bgm: { src: null, title: "", autoStart: true },
 } satisfies Wedding;
 
 /**
@@ -142,6 +151,10 @@ export const copy = {
     titleKo: "저희 결혼합니다",
     /** classic 표지에서 두 이름 사이 */
     and: "그리고",
+  },
+  bgm: {
+    play: "배경음악 켜기",
+    pause: "배경음악 끄기",
   },
   /** /preview 페이지의 버전 전환 막대 */
   preview: {

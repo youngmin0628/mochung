@@ -422,3 +422,37 @@ test.describe("갤러리 슬라이드형 (/preview/minimal?gallery=slide)", () =
     expect(problems).toEqual([]);
   });
 });
+
+test.describe("흩날리는 효과", () => {
+  test.skip(({ isMobile }) => !isMobile, "mobile 프로젝트 전용");
+
+  for (const kind of ["petals", "hearts"] as const) {
+    test(`${kind}: 마운트 후 표시, 터치를 가로채지 않음, 가로 스크롤 없음`, async ({ page }) => {
+      const problems = collectConsoleProblems(page);
+      await page.goto(`/preview/minimal?effect=${kind}`);
+      const layer = page.locator(`[data-falling-effect="${kind}"]`);
+      await expect(layer).toBeAttached();
+      await expect(layer.locator("[data-particle]")).toHaveCount(16);
+      await expect(layer).toHaveCSS("pointer-events", "none");
+      await expect(layer).toHaveAttribute("aria-hidden", "true");
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${SHOTS}/effect-${kind}.png` });
+
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(390);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test("모션 줄이기면 표시하지 않음 / effect=none이면 없음", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/preview/minimal?effect=petals");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("[data-falling-effect]")).toHaveCount(0);
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/preview/minimal?effect=none");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("[data-falling-effect]")).toHaveCount(0);
+  });
+});

@@ -7,7 +7,10 @@ import { Greeting } from "@/components/sections/Greeting";
 import { Location } from "@/components/sections/Location";
 import { Rsvp } from "@/components/sections/Rsvp";
 import { Share } from "@/components/sections/Share";
+import { BgmPlayer } from "@/components/ui/BgmPlayer";
+import { FallingEffect } from "@/components/ui/FallingEffect";
 import { ToastProvider } from "@/components/ui/Toast";
+import { wedding, type Wedding } from "@/data/wedding";
 import type { ThemeId } from "@/lib/themes";
 
 /** 섹션 사이 1px 헤어라인 */
@@ -19,6 +22,8 @@ type Props = {
   theme: ThemeId;
   /** 미리보기에서만 넘긴다. 없으면 wedding.ts의 galleryOptions.layout */
   galleryLayout?: GalleryLayout;
+  /** 미리보기에서만 넘긴다. 없으면 wedding.ts의 effect */
+  effect?: Wedding["effect"];
   /** 프레임 아래쪽에 덧붙일 요소 (미리보기 페이지의 버전 전환 막대) */
   footer?: React.ReactNode;
 };
@@ -27,7 +32,9 @@ type Props = {
  * 청첩장 한 장. data-theme가 색·글꼴 토큰을 바꾸고, 표지는 테마별 레이아웃을 쓴다.
  * 768px 이상: 바깥 배경 bg-sub + 최대 430px 모바일 프레임 중앙 정렬
  */
-export function Invitation({ theme, galleryLayout, footer }: Props) {
+export function Invitation({ theme, galleryLayout, effect = wedding.effect, footer }: Props) {
+  const bgm: Wedding["bgm"] = wedding.bgm;
+
   return (
     <div
       data-theme={theme}
@@ -56,6 +63,8 @@ export function Invitation({ theme, galleryLayout, footer }: Props) {
             <Divider />
             <Share />
           </main>
+          {effect !== "none" && <FallingEffect kind={effect} />}
+          {bgm.src && <BgmPlayer src={bgm.src} autoStart={bgm.autoStart} />}
           {footer}
         </ToastProvider>
       </div>
